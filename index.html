@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>TEAM CALENDAR</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/ko.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{
+    --navy:#1E3A8A; --blue:#2563EB; --blue-dark:#1D4ED8; --sel:#DBEAFE;
+    --bg:#F8FAFC; --card:#FFFFFF; --text:#334155; --muted:#64748B; --line:#E2E8F0;
+    --red:#DC2626; --green:#16A34A; --amber:#D97706;
+    --r:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+       background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  button,input,select,textarea{font-family:inherit;font-size:14px;color:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none !important}
+  .ic{width:18px;height:18px;stroke-width:2;flex-shrink:0}
+  .ic-sm{width:15px;height:15px}
+
+  /* ---------- 공통 버튼 ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:var(--r);
+       border:1px solid var(--line);background:#fff;font-weight:600;white-space:nowrap}
+  .btn:hover{background:#F1F5F9}
+  .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-danger{color:var(--red);border-color:#FECACA}
+  .btn-danger:hover{background:#FEF2F2}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-ghost{background:transparent;border-color:transparent}
+  .icon-btn{width:40px;height:40px;padding:0}
+
+  /* ---------- 전체 화면(로그인·대기·설정 안내) ---------- */
+  .screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+          background:linear-gradient(160deg,#1E3A8A 0%,#2563EB 100%)}
+  .auth-card{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px}
+  .brand .logo{width:52px;height:52px;border-radius:14px;background:var(--sel);color:var(--blue);display:flex;align-items:center;justify-content:center}
+  .brand .logo .ic{width:28px;height:28px}
+  .brand h1{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.5px}
+  .brand p{color:var(--muted);font-size:13px;text-align:center}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;outline:none}
+  .input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--sel)}
+  textarea.input{resize:vertical;min-height:80px}
+  .pw-wrap{position:relative}
+  .pw-wrap .input{padding-right:46px}
+  .pw-toggle{position:absolute;right:2px;top:2px;width:42px;height:40px;border:none;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .check{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;user-select:none}
+  .check input{width:18px;height:18px;accent-color:var(--blue)}
+  .link{background:none;border:none;color:var(--blue);font-weight:600;padding:6px 0}
+  .auth-note{margin-top:18px;padding:12px;border-radius:var(--r);background:#F1F5F9;color:var(--muted);font-size:12px;display:flex;gap:8px}
+  .msg{font-size:13px;margin-top:10px;min-height:20px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+
+  /* ---------- 앱 레이아웃 ---------- */
+  header.top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;height:60px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .top .logo-sm{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.4px}
+  .top .org{font-size:12px;opacity:.75;font-weight:500;margin-left:4px}
+  .top .today{font-size:13px;opacity:.85;margin-left:8px}
+  .top .spacer{flex:1}
+  .top .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
+  .top .btn:hover{background:rgba(255,255,255,.22)}
+  .top .btn-primary{background:var(--blue);border-color:var(--blue)}
+  .user-chip{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .role-badge{font-size:11px;background:#FDE68A;color:#78350F;padding:1px 6px;border-radius:6px;font-weight:700}
+
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;grid-template-rows:auto 1fr;
+          grid-template-areas:"side main today" "side main selected";gap:16px;padding:16px;max-width:1600px;margin:0 auto}
+  .side{grid-area:side}
+  .main{grid-area:main;min-width:0}
+  .p-today{grid-area:today}
+  .p-selected{grid-area:selected}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h3{font-size:14px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .card + .card{margin-top:12px}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+
+  /* 사이드바 */
+  .filter-list{display:flex;flex-direction:column;gap:2px}
+  .filter-list .check{padding:4px 6px;border-radius:8px;min-height:36px}
+  .filter-list .check:hover{background:#F1F5F9}
+  .filter-list .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* 캘린더 툴바 */
+  .cal-card{padding:12px}
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .toolbar .title{font-size:18px;font-weight:800;color:#0F172A;margin:0 6px;flex:1;min-width:140px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .seg button{min-height:38px;padding:0 14px;border:none;background:#fff;font-weight:600;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--blue);color:#fff}
+  #calendar{min-height:0}
+
+  /* FullCalendar 스타일 조정 */
+  .fc{--fc-border-color:var(--line);--fc-today-bg-color:#EFF6FF;--fc-page-bg-color:#fff;--fc-neutral-bg-color:#F8FAFC;font-size:13px}
+  .fc .fc-col-header-cell-cushion,.fc .fc-daygrid-day-number{color:var(--text);text-decoration:none;font-weight:600}
+  .fc .fc-day-sun .fc-col-header-cell-cushion,.fc .fc-day-sun .fc-daygrid-day-number{color:var(--red)}
+  .fc .fc-day-sat .fc-col-header-cell-cushion,.fc .fc-day-sat .fc-daygrid-day-number{color:var(--blue)}
+  .fc .fc-event{border-radius:6px;padding:1px 3px;font-weight:600;cursor:pointer}
+  .fc .fc-daygrid-day.sel-day{background:var(--sel)}
+  .fc .fc-daygrid-more-link{font-weight:700;color:var(--blue)}
+  .fc-event-cat{font-weight:700;opacity:.9;margin-right:3px}
+
+  /* 일정 목록 */
+  .ev-list{display:flex;flex-direction:column;gap:6px}
+  .ev-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer;text-align:left;width:100%}
+  .ev-item:hover{background:#F8FAFC}
+  .ev-bar{width:4px;align-self:stretch;border-radius:4px;flex-shrink:0}
+  .ev-body{flex:1;min-width:0}
+  .ev-title{font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ev-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cat-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#F1F5F9;color:#475569}
+  .empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:13px}
+  .stat-row{display:flex;gap:8px;margin-bottom:12px}
+  .stat{flex:1;background:#F8FAFC;border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:center}
+  .stat b{display:block;font-size:18px;color:var(--navy)}
+  .people-line{font-size:13px;margin-top:4px}
+  .people-line .tag{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;font-weight:600}
+
+  /* 배너·로딩 */
+  .banner{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:var(--r);background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;margin:0 16px 0;font-size:13px}
+  .banner-wrap{max-width:1600px;margin:12px auto 0;padding:0 16px}
+  .loading{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff}
+  .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 모달 */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  .modal-head h2{font-size:17px;font-weight:800;color:#0F172A;display:flex;align-items:center;gap:8px}
+  .modal-body{padding:18px}
+  .modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cat-pick{display:flex;flex-wrap:wrap;gap:6px}
+  .cat-pick button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:#fff;font-weight:600}
+  .cat-pick button.on{background:var(--sel);border-color:var(--blue);color:var(--blue-dark)}
+  .req{color:var(--red)}
+  .detail-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #F1F5F9}
+  .detail-row:last-child{border-bottom:none}
+  .detail-row .k{width:84px;flex-shrink:0;color:var(--muted);font-size:13px;display:flex;gap:5px;align-items:flex-start}
+  .detail-row .v{flex:1;white-space:pre-wrap;word-break:break-word}
+  .modal.wide{max-width:960px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}
+  .tabs button{border:none;background:none;padding:12px 10px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
+  .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;font-size:12px;color:var(--muted);background:#F8FAFC;padding:8px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:8px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
+  .tbl .input{min-height:36px;padding:6px 8px}
+  .swatches{display:flex;gap:4px;flex-wrap:wrap}
+  .swatches button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .swatches button.on{box-shadow:0 0 0 2px #0F172A}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+  .pill-ok{background:#DCFCE7;color:#166534} .pill-wait{background:#FEF3C7;color:#92400E} .pill-off{background:#F1F5F9;color:#64748B}
+  .tbl-wrap{overflow-x:auto}
+
+  /* 토스트 */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;
+         z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1}
+  .toast.err{background:var(--red)}
+
+  /* 모바일 전용 */
+  .fab{display:none}
+  .only-mobile{display:none}
+  .drawer-bg{display:none}
+
+  @media (max-width:1199px){
+    .layout{grid-template-columns:220px minmax(0,1fr);grid-template-areas:"side main" "side today" "side selected";grid-template-rows:auto auto auto}
+  }
+  @media (max-width:767px){
+    header.top{height:56px;padding:0 10px;gap:6px}
+    .top .today,.top .org,.hide-m{display:none}
+    .only-mobile{display:inline-flex}
+    .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"today" "main" "selected";padding:10px;gap:10px}
+    .side{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:85vw;z-index:60;background:var(--bg);padding:12px;overflow:auto;
+          transform:translateX(-100%);transition:transform .2s}
+    .side.open{transform:none}
+    .drawer-bg.open{display:block;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:55}
+    .toolbar .title{font-size:16px;order:-1;flex-basis:100%;margin:0 0 4px}
+    .fc{font-size:11px}
+    .fc .fc-event{padding:0 2px;font-size:10px}
+    .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
+         background:var(--blue);color:#fff;border:none;box-shadow:0 8px 20px rgba(37,99,235,.4);align-items:center;justify-content:center;z-index:40}
+    .fab .ic{width:26px;height:26px}
+    .modal-bg{align-items:flex-end;padding:0}
+    .modal{border-radius:16px 16px 0 0;max-height:92vh}
+    .grid2{grid-template-columns:1fr}
+    .p-selected{margin-bottom:80px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== 설정 안내 (Firebase 설정값이 비어 있을 때) ========== -->
+<div class="screen" id="setupScreen" hidden>
+  <div class="auth-card">
+    <div class="brand"><div class="logo"><i data-lucide="settings" class="ic"></i></div><h1>설정이 필요해요</h1>
+      <p>index.html 안의 <b>FIREBASE_CONFIG</b>에 Firebase 웹 설정값을 넣어 주세요.<br>방법은 README.md의 4번 항목을 참고하세요.</p></div>
+  </div>
+</div>
+
+<!-- ========== 로딩 ========== -->
+<div class="screen" id="loadingScreen">
+  <div class="loading"><i data-lucide="loader-circle" class="ic spin" style="width:32px;height:32px"></i><div>불러오는 중...</div></div>
+</div>
+
+<!-- ========== 로그인 ========== -->
+<div class="screen" id="loginScreen" hidden>
+  <form class="auth-card" id="loginForm" novalidate>
+    <div class="brand">
+      <div class="logo"><i data-lucide="calendar-days" class="ic"></i></div>
+      <h1>TEAM CALENDAR</h1>
+      <p id="loginOrg">사내 공유 일정표</p>
+    </div>
+    <div class="field">
+      <label for="loginEmail">이메일</label>
+      <input class="input" type="email" id="loginEmail" autocomplete="username" placeholder="name@company.com" required>
+    </div>
+    <div class="field">
+      <label for="loginPw">비밀번호</label>
+      <div class="pw-wrap">
+        <input class="input" type="password" id="loginPw" autocomplete="current-password" placeholder="비밀번호" required>
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="비밀번호 표시"><i data-lucide="eye" class="ic"></i></button>
+      </div>
+    </div>
+    <div class="row-between">
+      <label class="check"><input type="checkbox" id="keepLogin"> 로그인 유지</label>
+      <button type="button" class="link" id="resetPwBtn">비밀번호 재설정</button>
+    </div>
+    <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%;min-height:46px">로그인</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+    <div class="auth-note"><i data-lucide="lock" class="ic ic-sm"></i><span>승인된 직원만 이용할 수 있습니다. 계정이 필요하면 관리자에게 요청하세요.<br>공용 PC에서는 "로그인 유지"를 체크하지 마세요.</span></div>
+  </form>
+</div>
+
+<!-- ========== 승인 대기 / 비활성화 ========== -->
+<div class="screen" id="pendingScreen" hidden>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo"><i data-lucide="shield-check" class="ic"></i></div>
+      <h1 id="pendingTitle">승인 대기 중</h1>
+      <p id="pendingText"></p>
+    </div>
+    <button class="btn" id="pendingLogout" style="width:100%"><i data-lucide="log-out" class="ic"></i>로그아웃</button>
+  </div>
+</div>
+
+<!-- ========== 메인 앱 ========== -->
+<div id="app" hidden>
+  <header class="top">
+    <button class="btn icon-btn only-mobile" id="openFilter" aria-label="필터"><i data-lucide="filter" class="ic"></i></button>
+    <div class="logo-sm"><i data-lucide="calendar-days" class="ic"></i><span>TEAM CALENDAR</span><span class="org" id="orgName"></span></div>
+    <div class="today" id="todayLabel"></div>
+    <div class="spacer"></div>
+    <button class="btn btn-primary hide-m" id="addBtnTop"><i data-lucide="plus" class="ic"></i>일정 추가</button>
+    <div class="user-chip"><span class="dot" id="meDot"></span><span class="hide-m" id="meName"></span><span class="role-badge" id="meRole" hidden>관리자</span></div>
+    <button class="btn" id="adminBtn" hidden><i data-lucide="settings" class="ic"></i><span class="hide-m">관리자</span></button>
+    <button class="btn" id="logoutBtn" aria-label="로그아웃"><i data-lucide="log-out" class="ic"></i><span class="hide-m">로그아웃</span></button>
+  </header>
+
+  <div class="banner-wrap" id="bannerWrap" hidden><div class="banner" id="banner"><i data-lucide="triangle-alert" class="ic"></i><span id="bannerText"></span></div></div>
+
+  <div class="drawer-bg" id="drawerBg"></div>
+  <div class="layout">
+    <aside class="side" id="side">
+      <div class="card">
+        <h3><i data-lucide="users" class="ic ic-sm"></i>직원</h3>
+        <div class="filter-list" id="userFilter"></div>
+      </div>
+      <div class="card">
+        <h3><i data-lucide="filter" class="ic ic-sm"></i>일정 유형</h3>
+        <div class="filter-list" id="catFilter"></div>
+      </div>
+      <button class="btn only-mobile" id="closeFilter" style="width:100%;margin-top:12px">닫기</button>
+    </aside>
+
+    <main class="main">
+      <div class="card cal-card">
+        <div class="toolbar">
+          <div class="title" id="calTitle"></div>
+          <button class="btn icon-btn" id="prevBtn" aria-label="이전"><i data-lucide="chevron-left" class="ic"></i></button>
+          <button class="btn icon-btn" id="nextBtn" aria-label="다음"><i data-lucide="chevron-right" class="ic"></i></button>
+          <button class="btn" id="todayBtn">오늘</button>
+          <div class="seg" id="viewSeg">
+            <button data-v="dayGridMonth" class="on">월</button><button data-v="timeGridWeek">주</button><button data-v="timeGridDay">일</button>
+          </div>
+        </div>
+        <div id="calendar"></div>
+      </div>
+    </main>
+
+    <section class="p-today">
+      <div class="card">
+        <h3><i data-lucide="calendar-check" class="ic ic-sm"></i>오늘 일정 <span class="muted small" id="todayCount"></span></h3>
+        <div class="stat-row">
+          <div class="stat"><b id="statTrip">0</b><span class="small muted">출장·외근</span></div>
+          <div class="stat"><b id="statVac">0</b><span class="small muted">휴가</span></div>
+          <div class="stat"><b id="statAll">0</b><span class="small muted">전체</span></div>
+        </div>
+        <div class="people-line" id="tripPeople"></div>
+        <div class="people-line" id="vacPeople"></div>
+        <div class="ev-list" id="todayList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="p-selected">
+      <div class="card">
+        <h3><i data-lucide="calendar-days" class="ic ic-sm"></i><span id="selTitle">선택한 날짜</span></h3>
+        <div class="ev-list" id="selList"></div>
+      </div>
+    </section>
+  </div>
+  <button class="fab" id="fab" aria-label="일정 추가"><i data-lucide="plus" class="ic"></i></button>
+</div>
+
+<!-- ========== 일정 등록·수정 ========== -->
+<div class="modal-bg" id="formModal" hidden>
+  <form class="modal" id="evForm" novalidate>
+    <div class="modal-head"><h2 id="formTitle"><i data-lucide="plus" class="ic"></i>일정 추가</h2>
+      <button type="button" class="btn icon-btn btn-ghost" data-close="formModal" aria-label="닫기"><i data-lucide="x" class="ic"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label for="fTitle">일정 제목 <span class="req">*</span></label>
+        <input class="input" id="fTitle" maxlength="100" placeholder="예: 주간 회의"></div>
+      <div class="field"><label>일정 유형 <span class="req">*</span></label><div class="cat-pick" id="fCat"></div></div>
+      <div class="field"><label class="check"><input type="checkbox" id="fAllDay"> 종일 일정</label></div>
+      <div class="grid2">
+        <div class="field"><label for="fStartDate">시작 날짜 <span class="req">*</span></label><input class="input" type="date" id="fStartDate"></div>
+        <div class="field time-f"><label for="fStartTime">시작 시간 <span class="req">*</span></label><input class="input" type="time" id="fStartTime" step="300"></div>
+        <div class="field"><label for="fEndDate">종료 날짜 <span class="req">*</span></label><input class="input" type="date" id="fEndDate"></div>
+        <div class="field time-f"><label for="fEndTime">종료 시간 <span class="req">*</span></label><input class="input" type="time" id="fEndTime" step="300"></div>
+      </div>
+      <div class="field"><label for="fLoc">장소</label><input class="input" id="fLoc" maxlength="100" placeholder="선택"></div>
+      <div class="field"><label for="fMemo">메모</label><textarea class="input" id="fMemo" maxlength="1000" placeholder="선택"></textarea></div>
+      <div class="msg err" id="formMsg" role="alert"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="formModal">취소</button>
+      <button type="submit" class="btn btn-primary" id="saveBtn">저장</button>
+    </div>
+  </form>
+</div>
+
+<!-- ========== 일정 상세 ========== -->
+<div class="modal-bg" id="detailModal" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2 id="dTitle"></h2>
+      <button type="button" class="btn icon-btn btn-ghost" data-close="detailModal" aria-label="닫기"><i data-lucide="x" class="ic"></i></button></div>
+    <div class="modal-body" id="dBody"></div>
+    <div class="modal-foot" id="dFoot"></div>
+  </div>
+</div>
+
+<!-- ========== 확인 창 ========== -->
+<div class="modal-bg" id="confirmModal" hidden>
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding:24px 20px 8px">
+      <p id="confirmMsg" style="font-size:15px;font-weight:600;white-space:pre-line"></p>
+    </div>
+    <div class="modal-foot" style="justify-content:center;border-top:none">
+      <button class="btn" id="confirmNo" style="flex:1">취소</button>
+      <button class="btn btn-primary" id="confirmYes" style="flex:1">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 관리자 ========== -->
+<div class="modal-bg" id="adminModal" hidden>
+  <div class="modal wide">
+    <div class="modal-head"><h2><i data-lucide="settings" class="ic"></i>관리자</h2>
+      <button type="button" class="btn icon-btn btn-ghost" data-close="adminModal" aria-label="닫기"><i data-lucide="x" class="ic"></i></button></div>
+    <div class="tabs" id="adminTabs">
+      <button data-t="users" class="on">직원 관리</button>
+      <button data-t="trash">삭제된 일정</button>
+      <button data-t="logs">변경 기록</button>
+      <button data-t="settings">설정·백업</button>
+    </div>
+    <div class="modal-body" id="adminBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+/* =====================================================================
+   1) Firebase 설정 — Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 값을 붙여 넣으세요.
+      (이 값은 공개되어도 되는 "웹 설정값"입니다. 서비스 계정 비밀키가 아닙니다.)
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+         setPersistence, browserLocalPersistence, browserSessionPersistence }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, onSnapshot, query, where, orderBy, limit,
+         writeBatch, serverTimestamp, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   2) 상수
+   ===================================================================== */
+const CATEGORIES = [
+  { key:"meeting",  label:"회의", icon:"users" },
+  { key:"trip",     label:"출장", icon:"plane" },
+  { key:"outside",  label:"외근", icon:"map-pin" },
+  { key:"vacation", label:"휴가", icon:"tree-palm" },
+  { key:"training", label:"교육", icon:"graduation-cap" },
+  { key:"work",     label:"업무", icon:"briefcase" },
+  { key:"etc",      label:"기타", icon:"ellipsis" }
+];
+const CAT = Object.fromEntries(CATEGORIES.map(c=>[c.key,c]));
+const PALETTE = [
+  ["Blue","#2563EB"],["Teal","#0D9488"],["Amber","#D97706"],["Purple","#9333EA"],["Pink","#DB2777"],
+  ["Cyan","#0891B2"],["Indigo","#4F46E5"],["Green","#16A34A"],["Red","#DC2626"],["Slate","#64748B"]
+];
+const KST = 9 * 3600 * 1000;          // 대한민국 시간대(UTC+9, 서머타임 없음)
+const DEFAULT_SETTINGS = {
+  organizationName: "",
+  timezone: "Asia/Seoul",
+  eventCategories: CATEGORIES.map(c=>c.key),
+  retentionPolicy: "삭제된 일정은 관리자 화면의 '삭제된 일정'에 보관되며, 관리자가 영구 삭제하기 전까지 복구할 수 있습니다."
+};
+
+/* =====================================================================
+   3) 유틸리티
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icons = () => { try{ lucide.createIcons(); }catch(e){} };
+const isMobile = () => window.matchMedia("(max-width:767px)").matches;
+
+// --- 날짜 (모두 한국 시간 기준으로 계산) ---
+function kstParts(ms){ const iso = new Date(ms + KST).toISOString(); return { ymd: iso.slice(0,10), hm: iso.slice(11,16) }; }
+function kstMs(ymd, hm){ return Date.parse(`${ymd}T${hm || "00:00"}:00Z`) - KST; }
+function todayYmd(){ return kstParts(Date.now()).ymd; }
+function addDays(ymd, n){ return new Date(Date.parse(ymd + "T00:00:00Z") + n*86400000).toISOString().slice(0,10); }
+function tsMs(ts){ return ts && typeof ts.toMillis === "function" ? ts.toMillis() : null; }
+const WD = ["일","월","화","수","목","금","토"];
+function fmtYmd(ymd){ const d = new Date(ymd + "T00:00:00Z"); return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`; }
+function fmtFullYmd(ymd){ const d = new Date(ymd + "T00:00:00Z"); return `${d.getUTCFullYear()}년 ${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`; }
+function fmtTs(ts){ const ms = tsMs(ts); if(ms==null) return "-"; const p = kstParts(ms); return `${p.ymd} ${p.hm}`; }
+
+// --- 알림 ---
+function toast(msg, isErr){
+  const el = $("toast"); el.textContent = msg; el.classList.toggle("err", !!isErr); el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("show"), isErr ? 3500 : 2000);
+}
+function showBanner(msg){ $("bannerText").textContent = msg; $("bannerWrap").hidden = !msg; }
+function errMsg(e){
+  const c = e && e.code || "";
+  if(c.includes("permission-denied")) return "권한이 없어요. 관리자에게 문의하세요.";
+  if(c.includes("unavailable") || c.includes("network")) return "네트워크 연결을 확인해 주세요.";
+  if(c.includes("failed-precondition")) return "데이터베이스 인덱스가 아직 준비되지 않았어요. 몇 분 뒤 다시 시도하세요.";
+  if(c.includes("deadline-exceeded") || c === "timeout") return "응답이 늦어요. 네트워크를 확인한 뒤 다시 시도하세요.";
+  return "오류가 발생했어요. 잠시 후 다시 시도하세요." + (c ? ` (${c})` : "");
+}
+function withTimeout(p, ms=15000){
+  return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}), ms))]);
+}
+function confirmBox(msg, okText="확인", danger=false){
+  return new Promise(res=>{
+    $("confirmMsg").textContent = msg;
+    const yes = $("confirmYes"); yes.textContent = okText;
+    yes.className = danger ? "btn btn-danger" : "btn btn-primary"; yes.style.flex = "1";
+    $("confirmModal").hidden = false;
+    const done = v=>{ $("confirmModal").hidden = true; res(v); };
+    yes.onclick = ()=>done(true); $("confirmNo").onclick = ()=>done(false);
+  });
+}
+function openModal(id){ $(id).hidden = false; icons(); }
+function closeModal(id){ $(id).hidden = true; }
+document.querySelectorAll("[data-close]").forEach(b=> b.onclick = ()=> closeModal(b.dataset.close));
+document.querySelectorAll(".modal-bg").forEach(bg=> bg.addEventListener("mousedown", e=>{ if(e.target===bg && bg.id!=="confirmModal") bg.hidden = true; }));
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") ["formModal","detailModal","adminModal"].forEach(id=>{ if(!$(id).hidden) closeModal(id); });
+});
+
+/* =====================================================================
+   4) 화면 전환
+   ===================================================================== */
+function show(screen){
+  ["setupScreen","loadingScreen","loginScreen","pendingScreen"].forEach(id=> $(id).hidden = id !== screen);
+  $("app").hidden = screen !== "app";
+  icons();
+}
+
+if(!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId){
+  show("setupScreen");
+  throw new Error("FIREBASE_CONFIG가 비어 있습니다.");
+}
+
+const fbApp = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);   // 기본값: 메모리 캐시 (업무 데이터를 기기에 오프라인 저장하지 않음)
+
+/* =====================================================================
+   5) 상태
+   ===================================================================== */
+const S = {
+  user: null, me: null, users: {}, settings: { ...DEFAULT_SETTINGS },
+  rangeEvents: [], todayEvents: [],
+  range: null, selectedDate: todayYmd(),
+  hiddenUsers: new Set(), hiddenCats: new Set(),
+  unsub: {}, calendar: null, started: false, saving: false, editId: null, formCat: "meeting"
+};
+function unsubAll(){
+  Object.values(S.unsub).forEach(fn=>{ try{ fn && fn(); }catch(e){} });
+  S.unsub = {};
+}
+function clearData(){
+  unsubAll();
+  S.me = null; S.users = {}; S.rangeEvents = []; S.todayEvents = []; S.range = null;
+  if(S.calendar){ try{ S.calendar.destroy(); }catch(e){} S.calendar = null; }
+  S.started = false;
+  ["todayList","selList","userFilter","catFilter"].forEach(id=> $(id).innerHTML = "");
+}
+
+/* =====================================================================
+   6) 로그인
+   ===================================================================== */
+const AUTH_ERRORS = {
+  "auth/invalid-email": "이메일 형식이 올바르지 않아요.",
+  "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않아요.",
+  "auth/wrong-password": "이메일 또는 비밀번호가 맞지 않아요.",
+  "auth/user-not-found": "이메일 또는 비밀번호가 맞지 않아요.",
+  "auth/user-disabled": "사용이 중지된 계정이에요. 관리자에게 문의하세요.",
+  "auth/too-many-requests": "로그인 시도가 너무 많아요. 잠시 후 다시 시도하세요.",
+  "auth/network-request-failed": "네트워크 연결을 확인해 주세요."
+};
+$("pwToggle").onclick = ()=>{
+  const pw = $("loginPw"); const showing = pw.type === "text";
+  pw.type = showing ? "password" : "text";
+  $("pwToggle").innerHTML = `<i data-lucide="${showing ? "eye" : "eye-off"}" class="ic"></i>`;
+  $("pwToggle").setAttribute("aria-label", showing ? "비밀번호 표시" : "비밀번호 숨기기");
+  icons();
+};
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email = $("loginEmail").value.trim(), pw = $("loginPw").value;
+  const msg = $("loginMsg"); msg.className = "msg err";
+  if(!email || !pw){ msg.textContent = "이메일과 비밀번호를 입력하세요."; return; }
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "로그인 중...";
+  try{
+    await setPersistence(auth, $("keepLogin").checked ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, email, pw);
+    msg.textContent = "";
+  }catch(err){
+    msg.textContent = AUTH_ERRORS[err.code] || "로그인에 실패했어요. 다시 시도하세요.";
+  }finally{
+    btn.disabled = false; btn.textContent = "로그인"; $("loginPw").value = "";
+  }
+});
+$("resetPwBtn").onclick = async ()=>{
+  const email = $("loginEmail").value.trim(); const msg = $("loginMsg");
+  if(!email){ msg.className = "msg err"; msg.textContent = "이메일을 입력한 뒤 눌러 주세요."; $("loginEmail").focus(); return; }
+  try{
+    await sendPasswordResetEmail(auth, email);
+  }catch(err){ /* 계정 존재 여부를 노출하지 않도록 같은 안내를 보여 줍니다 */ }
+  msg.className = "msg ok"; msg.textContent = "등록된 계정이라면 비밀번호 재설정 메일이 발송됩니다. 메일함을 확인하세요.";
+};
+async function doLogout(){
+  clearData();
+  try{ await signOut(auth); }catch(e){}
+  location.reload();     // 메모리에 남은 업무 데이터까지 완전히 정리
+}
+$("logoutBtn").onclick = doLogout;
+$("pendingLogout").onclick = doLogout;
+
+onAuthStateChanged(auth, async user=>{
+  clearData();
+  S.user = user;
+  if(!user){ show("loginScreen"); return; }
+  show("loadingScreen");
+  try{
+    const ref = doc(db, "users", user.uid);
+    const snap = await withTimeout(getDoc(ref));
+    if(!snap.exists()){
+      // 첫 로그인: "승인 대기" 상태로 직원 문서를 만듭니다. (관리자가 승인해야 사용 가능)
+      const color = PALETTE[Math.floor(Math.random()*PALETTE.length)][1];
+      await withTimeout(setDoc(ref, {
+        displayName: (user.email || "직원").split("@")[0].slice(0,30),
+        email: user.email || "", color, role: "member", active: false,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      }));
+    }
+    // 내 문서를 실시간으로 지켜보다가 승인/비활성화가 바뀌면 즉시 반영
+    S.unsub.me = onSnapshot(ref, s=>{
+      const me = s.data({ serverTimestamps:"estimate" });
+      if(!me || me.active !== true){
+        const wasStarted = S.started;
+        Object.keys(S.unsub).filter(k=>k!=="me").forEach(k=>{ try{ S.unsub[k](); }catch(e){} delete S.unsub[k]; });
+        S.started = false; S.rangeEvents = []; S.todayEvents = []; S.users = {};
+        if(S.calendar){ try{ S.calendar.destroy(); }catch(e){} S.calendar = null; }
+        S.range = null;
+        ["todayList","selList","userFilter","tripPeople","vacPeople","adminBody"].forEach(id=> $(id).innerHTML = "");
+        ["formModal","detailModal","adminModal"].forEach(closeModal);
+        $("pendingTitle").textContent = wasStarted ? "접근이 중지되었어요" : "승인 대기 중";
+        $("pendingText").innerHTML = `${esc(user.email)}<br>` + (wasStarted
+          ? "관리자가 계정을 비활성화했어요. 문의는 관리자에게 해 주세요."
+          : "관리자가 승인하면 바로 이용할 수 있어요.<br>이 화면을 열어 두면 승인 즉시 자동으로 열립니다.");
+        show("pendingScreen");
+        return;
+      }
+      S.me = { uid: user.uid, ...me };
+      if(!S.started){ S.started = true; startApp(); }
+      else renderHeader();
+    }, err=>{ console.error(err); show("pendingScreen"); $("pendingTitle").textContent = "접근할 수 없어요"; $("pendingText").textContent = errMsg(err); });
+  }catch(err){
+    console.error(err);
+    $("pendingTitle").textContent = "연결 오류"; $("pendingText").textContent = errMsg(err);
+    show("pendingScreen");
+  }
+});
+
+/* =====================================================================
+   7) 메인 앱 시작
+   ===================================================================== */
+function startApp(){
+  show("app");
+  renderHeader();
+  renderCatFilter();
+  initCalendar();
+
+  // 직원 목록
+  S.unsub.users = onSnapshot(collection(db, "users"), snap=>{
+    S.users = {};
+    snap.forEach(d=> S.users[d.id] = { uid:d.id, ...d.data({ serverTimestamps:"estimate" }) });
+    renderUserFilter(); renderEvents(); renderToday(); renderSelected();
+    if(!$("adminModal").hidden && adminTab==="users") renderAdmin();
+  }, onListenError);
+
+  // 설정
+  S.unsub.settings = onSnapshot(doc(db, "settings", "app"), s=>{
+    S.settings = { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) };
+    $("orgName").textContent = S.settings.organizationName || "";
+    $("loginOrg").textContent = S.settings.organizationName || "사내 공유 일정표";
+  }, ()=>{});
+
+  // 오늘 일정
+  const t = todayYmd();
+  S.unsub.today = listenRange(t, t, list=>{ S.todayEvents = list; renderToday(); });
+  scheduleMidnight();
+}
+function onListenError(err){
+  console.error(err);
+  showBanner(errMsg(err));
+}
+// 화면에 필요한 기간의 일정만 실시간으로 가져옵니다.
+// (여러 날 일정이 기간 시작 전에 시작했어도 기간과 겹치면 포함)
+function listenRange(startYmd, endYmd, cb){
+  const q = query(collection(db, "events"),
+    where("isDeleted", "==", false),
+    where("endDate", ">=", startYmd),
+    orderBy("endDate"));
+  return onSnapshot(q, snap=>{
+    showBanner("");
+    const list = [];
+    snap.forEach(d=>{
+      const e = { id:d.id, ...d.data({ serverTimestamps:"estimate" }) };
+      if(e.startDate <= endYmd) list.push(e);
+    });
+    cb(list);
+  }, onListenError);
+}
+// 자정이 지나면 "오늘" 기준을 새로 잡습니다.
+function scheduleMidnight(){
+  const now = Date.now(); const next = kstMs(addDays(todayYmd(),1), "00:00") + 2000;
+  clearTimeout(S._mid); S._mid = setTimeout(()=>{
+    if(!S.started) return;
+    if(S.unsub.today) S.unsub.today();
+    const t = todayYmd();
+    S.unsub.today = listenRange(t, t, list=>{ S.todayEvents = list; renderToday(); });
+    renderHeader(); if(S.calendar) S.calendar.render();
+    scheduleMidnight();
+  }, Math.max(1000, next - now));
+}
+
+/* =====================================================================
+   8) 헤더·필터
+   ===================================================================== */
+function userOf(uid){ return S.users[uid] || { displayName:"(알 수 없음)", color:"#94A3B8" }; }
+function renderHeader(){
+  const t = todayYmd();
+  $("todayLabel").textContent = fmtFullYmd(t);
+  $("meName").textContent = S.me.displayName;
+  $("meDot").style.background = S.me.color;
+  const admin = S.me.role === "admin";
+  $("meRole").hidden = !admin; $("adminBtn").hidden = !admin;
+}
+function renderUserFilter(){
+  const list = Object.values(S.users).filter(u=>u.active).sort((a,b)=>a.displayName.localeCompare(b.displayName,"ko"));
+  const allOn = list.every(u=>!S.hiddenUsers.has(u.uid));
+  let html = `<label class="check"><input type="checkbox" data-all="1" ${allOn?"checked":""}><span class="name"><b>전체 직원</b></span></label>`;
+  html += list.map(u=>`<label class="check"><input type="checkbox" data-u="${esc(u.uid)}" ${S.hiddenUsers.has(u.uid)?"":"checked"}>
+      <span class="dot" style="background:${esc(u.color)}"></span><span class="name">${esc(u.displayName)}${u.uid===S.me.uid?" (나)":""}</span></label>`).join("");
+  $("userFilter").innerHTML = html;
+  $("userFilter").querySelectorAll("input").forEach(cb=> cb.onchange = ()=>{
+    if(cb.dataset.all){ if(cb.checked) S.hiddenUsers.clear(); else list.forEach(u=>S.hiddenUsers.add(u.uid)); }
+    else { cb.checked ? S.hiddenUsers.delete(cb.dataset.u) : S.hiddenUsers.add(cb.dataset.u); }
+    renderUserFilter(); renderEvents(); renderSelected();
+  });
+}
+function renderCatFilter(){
+  $("catFilter").innerHTML = CATEGORIES.map(c=>`<label class="check"><input type="checkbox" data-c="${c.key}" ${S.hiddenCats.has(c.key)?"":"checked"}>
+      <i data-lucide="${c.icon}" class="ic ic-sm"></i><span class="name">${c.label}</span></label>`).join("");
+  $("catFilter").querySelectorAll("input").forEach(cb=> cb.onchange = ()=>{
+    cb.checked ? S.hiddenCats.delete(cb.dataset.c) : S.hiddenCats.add(cb.dataset.c);
+    renderEvents(); renderSelected();
+  });
+  icons();
+}
+const visible = e => !S.hiddenUsers.has(e.ownerId) && !S.hiddenCats.has(e.category);
+$("openFilter").onclick = ()=>{ $("side").classList.add("open"); $("drawerBg").classList.add("open"); };
+const closeDrawer = ()=>{ $("side").classList.remove("open"); $("drawerBg").classList.remove("open"); };
+$("closeFilter").onclick = closeDrawer; $("drawerBg").onclick = closeDrawer;
+
+/* =====================================================================
+   9) 캘린더 (FullCalendar)
+   - 캘린더는 "UTC 표시" 모드로 두고, 한국 시간으로 계산한 날짜/시간 문자열을 그대로 넣습니다.
+     → 직원 기기의 시간대 설정과 상관없이 항상 한국 시간으로 표시됩니다.
+   - 종일 일정: 화면에서는 종료일 "포함", 캘린더에는 "종료일 + 1일(배타적)"로 변환해서 넣습니다.
+   ===================================================================== */
+function toFcEvent(e){
+  const u = userOf(e.ownerId), c = CAT[e.category] || CAT.etc;
+  const base = { id:e.id, title:`${c.label}·${e.title}`, backgroundColor:u.color, borderColor:u.color, textColor:"#fff",
+                 extendedProps:{ raw:e } };
+  if(e.allDay) return { ...base, allDay:true, start:e.startDate, end:addDays(e.endDate, 1) };
+  const s = kstParts(tsMs(e.startAt)), en = kstParts(tsMs(e.endAt));
+  return { ...base, allDay:false, start:`${s.ymd}T${s.hm}:00`, end:`${en.ymd}T${en.hm}:00` };
+}
+function initCalendar(){
+  const mobile = isMobile();
+  S.calendar = new FullCalendar.Calendar($("calendar"), {
+    locale: "ko",
+    timeZone: "UTC",
+    now: ()=> new Date(Date.now() + KST).toISOString().slice(0,19),
+    initialView: "dayGridMonth",
+    headerToolbar: false,
+    height: "auto",
+    fixedWeekCount: false,
+    dayMaxEvents: mobile ? 2 : 3,
+    eventDisplay: "block",
+    nowIndicator: true,
+    slotMinTime: "07:00:00",
+    slotMaxTime: "22:00:00",
+    scrollTime: "08:00:00",
+    allDayText: "종일",
+    displayEventEnd: false,
+    displayEventTime: !mobile,
+    eventTimeFormat: { hour:"2-digit", minute:"2-digit", hour12:false },
+    slotLabelFormat: { hour:"2-digit", minute:"2-digit", hour12:false },
+    views: {
+      dayGridMonth: { dayCellContent: arg => ({ html: esc(String(arg.date.getUTCDate())) }) },
+      timeGridWeek: { dayHeaderFormat: { day:"numeric", weekday:"short" } },
+      timeGridDay:  { dayHeaderFormat: { month:"long", day:"numeric", weekday:"long" } }
+    },
+    moreLinkClick: info => {
+      if(isMobile()){ selectDate(info.date.toISOString().slice(0,10)); return "none"; }
+      return "popover";
+    },
+    dateClick: info => {
+      const iso = info.date.toISOString();
+      const ymd = iso.slice(0,10);
+      selectDate(ymd);
+      if(!isMobile()){
+        const timed = !info.allDay;
+        openForm(null, { date: ymd, time: timed ? iso.slice(11,16) : "09:00" });
+      }
+    },
+    eventClick: info => { info.jsEvent.preventDefault(); openDetail(info.event.id); },
+    dayCellClassNames: arg => arg.date.toISOString().slice(0,10) === S.selectedDate && arg.view.type==="dayGridMonth" ? ["sel-day"] : [],
+    datesSet: info => {
+      $("calTitle").textContent = info.view.title;
+      document.querySelectorAll("#viewSeg button").forEach(b=> b.classList.toggle("on", b.dataset.v === info.view.type));
+      const start = info.start.toISOString().slice(0,10);
+      const end = addDays(info.end.toISOString().slice(0,10), -1);
+      if(S.range && S.range.start === start && S.range.end === end) return;   // 같은 기간이면 리스너 재생성 안 함
+      S.range = { start, end };
+      if(S.selectedDate < start || S.selectedDate > end){
+        const t = todayYmd(); S.selectedDate = (t >= start && t <= end) ? t : start;
+      }
+      if(S.unsub.range) S.unsub.range();
+      S.rangeEvents = [];
+      S.unsub.range = listenRange(start, end, list=>{ S.rangeEvents = list; renderEvents(); renderSelected(); });
+      renderSelected();
+    }
+  });
+  S.calendar.render();
+}
+function renderEvents(){
+  if(!S.calendar) return;
+  S.calendar.batchRendering(()=>{
+    S.calendar.getEventSources().forEach(src=>src.remove());
+    S.calendar.addEventSource(S.rangeEvents.filter(visible).map(toFcEvent));
+  });
+}
+function selectDate(ymd){
+  S.selectedDate = ymd;
+  document.querySelectorAll(".fc-daygrid-day").forEach(el=> el.classList.toggle("sel-day", el.dataset.date === ymd));
+  renderSelected();
+}
+$("prevBtn").onclick = ()=> S.calendar.prev();
+$("nextBtn").onclick = ()=> S.calendar.next();
+$("todayBtn").onclick = ()=>{ S.calendar.today(); selectDate(todayYmd()); };
+document.querySelectorAll("#viewSeg button").forEach(b=> b.onclick = ()=> S.calendar.changeView(b.dataset.v, S.selectedDate));
+let lastMobile = isMobile();
+window.addEventListener("resize", ()=>{
+  const m = isMobile();
+  if(m !== lastMobile && S.calendar){ lastMobile = m; S.calendar.setOption("dayMaxEvents", m ? 2 : 3); S.calendar.setOption("displayEventTime", !m); }
+  if(!m) closeDrawer();
+});
+
+/* =====================================================================
+   10) 일정 목록 (오늘 / 선택한 날짜)
+   ===================================================================== */
+function eventSortKey(e){ return e.allDay ? 0 : (tsMs(e.startAt) || 0); }
+function timeText(e, dayYmd){
+  if(e.allDay){
+    return e.startDate === e.endDate ? "종일" : `종일 · ${fmtYmd(e.startDate)} ~ ${fmtYmd(e.endDate)}`;
+  }
+  const s = kstParts(tsMs(e.startAt)), en = kstParts(tsMs(e.endAt));
+  if(s.ymd === en.ymd) return `${s.hm} ~ ${en.hm}`;
+  return `${fmtYmd(s.ymd)} ${s.hm} ~ ${fmtYmd(en.ymd)} ${en.hm}`;
+}
+function evItem(e, dayYmd){
+  const u = userOf(e.ownerId), c = CAT[e.category] || CAT.etc;
+  return `<button class="ev-item" data-ev="${esc(e.id)}">
+    <span class="ev-bar" style="background:${esc(u.color)}"></span>
+    <span class="ev-body">
+      <span class="ev-title">${esc(e.title)}</span>
+      <span class="ev-meta"><span class="cat-tag"><i data-lucide="${c.icon}" class="ic" style="width:12px;height:12px"></i>${c.label}</span>
+        <span>${esc(timeText(e, dayYmd))}</span><span>${esc(u.displayName)}</span>
+        ${e.location ? `<span>· ${esc(e.location)}</span>` : ""}</span>
+    </span></button>`;
+}
+function bindEvItems(root){
+  root.querySelectorAll("[data-ev]").forEach(b=> b.onclick = ()=> openDetail(b.dataset.ev));
+}
+function renderToday(){
+  if(!S.started) return;
+  const t = todayYmd();
+  const list = S.todayEvents.slice().sort((a,b)=> eventSortKey(a)-eventSortKey(b));
+  const names = cats => [...new Map(list.filter(e=>cats.includes(e.category)).map(e=>[e.ownerId, userOf(e.ownerId)])).values()];
+  const trip = names(["trip","outside"]), vac = names(["vacation"]);
+  $("statTrip").textContent = trip.length; $("statVac").textContent = vac.length; $("statAll").textContent = list.length;
+  $("todayCount").textContent = `· ${fmtYmd(t)}`;
+  const line = (label, arr) => arr.length
+    ? `<span class="muted small">${label}</span> ` + arr.map(u=>`<span class="tag"><span class="dot" style="background:${esc(u.color)}"></span>${esc(u.displayName)}</span>`).join("")
+    : "";
+  $("tripPeople").innerHTML = line("출장·외근", trip);
+  $("vacPeople").innerHTML = line("휴가", vac);
+  $("todayList").innerHTML = list.length ? list.map(e=>evItem(e,t)).join("") : `<div class="empty">오늘 등록된 일정이 없어요</div>`;
+  bindEvItems($("todayList")); icons();
+}
+function renderSelected(){
+  if(!S.started) return;
+  const d = S.selectedDate;
+  $("selTitle").textContent = `${fmtFullYmd(d)} 일정`;
+  const list = S.rangeEvents.filter(e=> visible(e) && e.startDate <= d && e.endDate >= d)
+    .sort((a,b)=> eventSortKey(a)-eventSortKey(b));
+  $("selList").innerHTML = list.length ? list.map(e=>evItem(e,d)).join("")
+    : `<div class="empty">일정이 없어요${isMobile() ? "<br>아래 + 버튼으로 추가하세요" : ""}</div>`;
+  bindEvItems($("selList")); icons();
+}
+
+/* =====================================================================
+   11) 일정 상세
+   ===================================================================== */
+function findEvent(id){ return S.rangeEvents.find(e=>e.id===id) || S.todayEvents.find(e=>e.id===id); }
+const canEdit = e => S.me && (S.me.role === "admin" || e.ownerId === S.me.uid);
+function openDetail(id){
+  const e = findEvent(id); if(!e){ toast("일정을 찾을 수 없어요", true); return; }
+  const u = userOf(e.ownerId), c = CAT[e.category] || CAT.etc;
+  $("dTitle").innerHTML = `<span class="dot" style="background:${esc(u.color)};width:12px;height:12px"></span>${esc(e.title)}`;
+  const row = (icon, k, v) => `<div class="detail-row"><div class="k"><i data-lucide="${icon}" class="ic ic-sm"></i>${k}</div><div class="v">${v}</div></div>`;
+  let dateTxt;
+  if(e.allDay) dateTxt = e.startDate === e.endDate ? `${fmtFullYmd(e.startDate)} · 종일` : `${fmtFullYmd(e.startDate)} ~ ${fmtFullYmd(e.endDate)} · 종일`;
+  else { const s = kstParts(tsMs(e.startAt)), en = kstParts(tsMs(e.endAt)); dateTxt = `${fmtFullYmd(s.ymd)} ${s.hm}<br>~ ${fmtFullYmd(en.ymd)} ${en.hm}`; }
+  $("dBody").innerHTML =
+    row(c.icon, "유형", esc(c.label)) +
+    row("user", "작성자", `<span class="dot" style="background:${esc(u.color)}"></span> ${esc(u.displayName)}`) +
+    row("clock", "일시", dateTxt) +
+    row("map-pin", "장소", e.location ? esc(e.location) : `<span class="muted">-</span>`) +
+    row("sticky-note", "메모", e.memo ? esc(e.memo) : `<span class="muted">-</span>`) +
+    row("history", "등록", `${fmtTs(e.createdAt)}`) +
+    row("history", "최종 수정", `${fmtTs(e.updatedAt)} · ${esc(userOf(e.updatedBy).displayName)}`);
+  const foot = $("dFoot");
+  foot.innerHTML = canEdit(e)
+    ? `<button class="btn btn-danger" id="dDel"><i data-lucide="trash-2" class="ic"></i>삭제</button>
+       <button class="btn btn-primary" id="dEdit"><i data-lucide="pencil" class="ic"></i>수정</button>`
+    : `<span class="muted small" style="margin-right:auto">본인이 등록한 일정만 수정할 수 있어요</span><button class="btn" data-close2="1">닫기</button>`;
+  if(canEdit(e)){
+    $("dEdit").onclick = ()=>{ closeModal("detailModal"); openForm(e); };
+    $("dDel").onclick = ()=> deleteEvent(e);
+  }else foot.querySelector("[data-close2]").onclick = ()=> closeModal("detailModal");
+  openModal("detailModal");
+}
+
+/* =====================================================================
+   12) 일정 등록·수정
+   ===================================================================== */
+function renderCatPick(){
+  $("fCat").innerHTML = CATEGORIES.map(c=>`<button type="button" data-c="${c.key}" class="${S.formCat===c.key?"on":""}">
+      <i data-lucide="${c.icon}" class="ic ic-sm"></i>${c.label}</button>`).join("");
+  $("fCat").querySelectorAll("button").forEach(b=> b.onclick = ()=>{ S.formCat = b.dataset.c; renderCatPick(); });
+  icons();
+}
+function syncAllDay(){
+  const allDay = $("fAllDay").checked;
+  document.querySelectorAll(".time-f").forEach(el=> el.hidden = allDay);
+}
+$("fAllDay").onchange = syncAllDay;
+$("fStartDate").onchange = ()=>{ if($("fEndDate").value < $("fStartDate").value) $("fEndDate").value = $("fStartDate").value; };
+
+function openForm(e, preset){
+  S.editId = e ? e.id : null;
+  $("formTitle").innerHTML = e ? `<i data-lucide="pencil" class="ic"></i>일정 수정` : `<i data-lucide="plus" class="ic"></i>일정 추가`;
+  $("formMsg").textContent = "";
+  if(e){
+    $("fTitle").value = e.title; S.formCat = e.category;
+    $("fAllDay").checked = !!e.allDay;
+    if(e.allDay){
+      $("fStartDate").value = e.startDate; $("fEndDate").value = e.endDate;
+      $("fStartTime").value = "09:00"; $("fEndTime").value = "10:00";
+    }else{
+      const s = kstParts(tsMs(e.startAt)), en = kstParts(tsMs(e.endAt));
+      $("fStartDate").value = s.ymd; $("fStartTime").value = s.hm; $("fEndDate").value = en.ymd; $("fEndTime").value = en.hm;
+    }
+    $("fLoc").value = e.location || ""; $("fMemo").value = e.memo || "";
+  }else{
+    const d = (preset && preset.date) || S.selectedDate || todayYmd();
+    const t = (preset && preset.time) || "09:00";
+    const endMs = kstMs(d, t) + 3600000, ep = kstParts(endMs);
+    $("fTitle").value = ""; S.formCat = "meeting"; $("fAllDay").checked = false;
+    $("fStartDate").value = d; $("fStartTime").value = t; $("fEndDate").value = ep.ymd; $("fEndTime").value = ep.hm;
+    $("fLoc").value = ""; $("fMemo").value = "";
+  }
+  renderCatPick(); syncAllDay();
+  $("saveBtn").disabled = false; $("saveBtn").textContent = "저장";
+  openModal("formModal");
+  setTimeout(()=> $("fTitle").focus(), 50);
+}
+$("addBtnTop").onclick = ()=> openForm(null);
+$("fab").onclick = ()=> openForm(null);
+
+function readForm(){
+  const title = $("fTitle").value.trim();
+  const allDay = $("fAllDay").checked;
+  const sd = $("fStartDate").value, ed = $("fEndDate").value;
+  const st = $("fStartTime").value, et = $("fEndTime").value;
+  if(!title) return { err:"일정 제목을 입력하세요.", focus:"fTitle" };
+  if(title.length > 100) return { err:"제목은 100자 이내로 입력하세요.", focus:"fTitle" };
+  if(!CAT[S.formCat]) return { err:"일정 유형을 선택하세요." };
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(sd) || !/^\d{4}-\d{2}-\d{2}$/.test(ed)) return { err:"시작·종료 날짜를 입력하세요.", focus:"fStartDate" };
+  if(ed < sd) return { err:"종료 날짜가 시작 날짜보다 빠를 수 없어요.", focus:"fEndDate" };
+  const location = $("fLoc").value.trim().slice(0,100), memo = $("fMemo").value.trim().slice(0,1000);
+  if(allDay){
+    return { data:{ title, category:S.formCat, allDay:true, startDate:sd, endDate:ed, startAt:null, endAt:null, location, memo } };
+  }
+  if(!/^\d{2}:\d{2}$/.test(st) || !/^\d{2}:\d{2}$/.test(et)) return { err:"시작·종료 시간을 입력하세요.", focus:"fStartTime" };
+  const sMs = kstMs(sd, st), eMs = kstMs(ed, et);
+  if(eMs < sMs) return { err:"종료 시간이 시작 시간보다 빠를 수 없어요.", focus:"fEndTime" };
+  return { data:{ title, category:S.formCat, allDay:false, startDate:sd, endDate:ed,
+                  startAt:Timestamp.fromMillis(sMs), endAt:Timestamp.fromMillis(eMs), location, memo } };
+}
+function logDoc(batch, eventId, action, title){
+  batch.set(doc(collection(db, "eventLogs")), { eventId, action, title:String(title).slice(0,100), by:S.me.uid, at:serverTimestamp() });
+}
+$("evForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  if(S.saving) return;                       // 중복 저장 방지
+  const r = readForm();
+  if(r.err){ $("formMsg").textContent = r.err; if(r.focus) $(r.focus).focus(); return; }
+  if(!navigator.onLine){ $("formMsg").textContent = "인터넷에 연결되어 있지 않아요. 연결 후 다시 저장하세요."; return; }
+  S.saving = true; const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "저장 중...";
+  try{
+    const batch = writeBatch(db);
+    if(S.editId){
+      const ref = doc(db, "events", S.editId);
+      batch.update(ref, { ...r.data, updatedAt:serverTimestamp(), updatedBy:S.me.uid });
+      logDoc(batch, S.editId, "update", r.data.title);
+    }else{
+      const ref = doc(collection(db, "events"));
+      batch.set(ref, { ...r.data, ownerId:S.me.uid, createdAt:serverTimestamp(), updatedAt:serverTimestamp(), updatedBy:S.me.uid,
+                       isDeleted:false, deletedAt:null, deletedBy:null });
+      logDoc(batch, ref.id, "create", r.data.title);
+    }
+    await withTimeout(batch.commit());
+    closeModal("formModal");
+    selectDate(r.data.startDate);
+    toast(S.editId ? "일정을 수정했어요" : "일정을 등록했어요");
+  }catch(err){
+    console.error(err);
+    $("formMsg").textContent = errMsg(err);
+  }finally{
+    S.saving = false; btn.disabled = false; btn.textContent = "저장";
+  }
+});
+
+/* =====================================================================
+   13) 삭제 (Soft Delete)
+   ===================================================================== */
+async function deleteEvent(e){
+  const ok = await confirmBox(`"${e.title}"\n일정을 삭제할까요?`, "삭제", true);
+  if(!ok) return;
+  try{
+    const batch = writeBatch(db);
+    batch.update(doc(db, "events", e.id), { isDeleted:true, deletedAt:serverTimestamp(), deletedBy:S.me.uid,
+                                            updatedAt:serverTimestamp(), updatedBy:S.me.uid });
+    logDoc(batch, e.id, "delete", e.title);
+    await withTimeout(batch.commit());
+    closeModal("detailModal");
+    toast("삭제했어요");
+  }catch(err){ console.error(err); toast(errMsg(err), true); }
+}
+
+/* =====================================================================
+   14) 관리자
+   ===================================================================== */
+let adminTab = "users";
+$("adminBtn").onclick = ()=>{ openModal("adminModal"); renderAdmin(); };
+document.querySelectorAll("#adminTabs button").forEach(b=> b.onclick = ()=>{
+  adminTab = b.dataset.t;
+  document.querySelectorAll("#adminTabs button").forEach(x=> x.classList.toggle("on", x===b));
+  renderAdmin();
+});
+async function renderAdmin(){
+  if(!S.me || S.me.role !== "admin") return;
+  const body = $("adminBody");
+  if(adminTab === "users") return renderAdminUsers(body);
+  body.innerHTML = `<div class="empty"><i data-lucide="loader-circle" class="ic spin"></i> 불러오는 중...</div>`; icons();
+  try{
+    if(adminTab === "trash") await renderAdminTrash(body);
+    else if(adminTab === "logs") await renderAdminLogs(body);
+    else renderAdminSettings(body);
+  }catch(err){ console.error(err); body.innerHTML = `<div class="empty">${esc(errMsg(err))}</div>`; }
+  icons();
+}
+const ACTION_LABEL = { create:"등록", update:"수정", delete:"삭제", restore:"복구", purge:"영구 삭제" };
+
+function renderAdminUsers(body){
+  const list = Object.values(S.users).sort((a,b)=> (a.active===b.active ? a.displayName.localeCompare(b.displayName,"ko") : a.active ? 1 : -1));
+  body.innerHTML = `<p class="small muted" style="margin-bottom:10px">새 직원은 Firebase 콘솔에서 계정을 만든 뒤 한 번 로그인하면 여기에 "승인 대기"로 나타납니다. 활성화하면 바로 이용할 수 있어요.</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>상태</th><th>이름</th><th>이메일</th><th>색상</th><th>권한</th><th>활성</th><th></th></tr></thead><tbody>
+  ${list.map(u=>{
+    const self = u.uid === S.me.uid;
+    const st = u.active ? `<span class="pill pill-ok">사용 중</span>` : (tsMs(u.createdAt) && tsMs(u.updatedAt) === tsMs(u.createdAt) ? `<span class="pill pill-wait">승인 대기</span>` : `<span class="pill pill-off">비활성</span>`);
+    return `<tr data-uid="${esc(u.uid)}">
+      <td>${st}</td>
+      <td><input class="input" data-f="name" maxlength="30" value="${esc(u.displayName)}" style="min-width:110px"></td>
+      <td class="small">${esc(u.email)}</td>
+      <td><div class="swatches">${PALETTE.map(([n,c])=>`<button type="button" title="${n}" data-color="${c}" class="${u.color===c?"on":""}" style="background:${c}"></button>`).join("")}</div></td>
+      <td><select class="input" data-f="role" ${self?"disabled":""}><option value="member" ${u.role==="member"?"selected":""}>직원</option><option value="admin" ${u.role==="admin"?"selected":""}>관리자</option></select></td>
+      <td><label class="check"><input type="checkbox" data-f="active" ${u.active?"checked":""} ${self?"disabled":""}></label></td>
+      <td><button class="btn btn-primary" data-save="1" style="min-height:36px">저장</button></td></tr>`;
+  }).join("")}</tbody></table></div>`;
+  body.querySelectorAll("tr[data-uid]").forEach(tr=>{
+    let color = S.users[tr.dataset.uid].color;
+    tr.querySelectorAll("[data-color]").forEach(b=> b.onclick = ()=>{
+      color = b.dataset.color; tr.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("on", x===b));
+    });
+    tr.querySelector("[data-save]").onclick = async ev=>{
+      const btn = ev.currentTarget; const u = S.users[tr.dataset.uid];
+      const name = tr.querySelector("[data-f=name]").value.trim();
+      if(!name){ toast("이름을 입력하세요", true); return; }
+      btn.disabled = true;
+      try{
+        await withTimeout(setDoc(doc(db, "users", u.uid), {
+          displayName:name.slice(0,30), email:u.email, color,
+          role: tr.querySelector("[data-f=role]").value, active: tr.querySelector("[data-f=active]").checked,
+          createdAt:u.createdAt, updatedAt:serverTimestamp()
+        }));
+        toast(`${name} 님 정보를 저장했어요`);
+      }catch(err){ console.error(err); toast(errMsg(err), true); }
+      finally{ btn.disabled = false; }
+    };
+  });
+}
+async function renderAdminTrash(body){
+  const q = query(collection(db, "events"), where("isDeleted","==",true), orderBy("deletedAt","desc"), limit(200));
+  const snap = await withTimeout(getDocs(q));
+  const rows = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+  body.innerHTML = `<p class="small muted" style="margin-bottom:10px">${esc(S.settings.retentionPolicy)}</p>` + (rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>제목</th><th>작성자</th><th>일정 날짜</th><th>삭제</th><th></th></tr></thead><tbody>
+  ${rows.map(e=>`<tr><td>${esc(e.title)}</td><td>${esc(userOf(e.ownerId).displayName)}</td><td class="small">${esc(e.startDate)}${e.endDate!==e.startDate?" ~ "+esc(e.endDate):""}</td>
+    <td class="small">${esc(fmtTs(e.deletedAt))}<br>${esc(userOf(e.deletedBy).displayName)}</td>
+    <td style="white-space:nowrap"><button class="btn" data-restore="${esc(e.id)}" style="min-height:36px"><i data-lucide="rotate-ccw" class="ic ic-sm"></i>복구</button>
+        <button class="btn btn-danger" data-purge="${esc(e.id)}" style="min-height:36px">영구 삭제</button></td></tr>`).join("")}
+  </tbody></table></div>` : `<div class="empty">삭제된 일정이 없어요</div>`);
+  body.querySelectorAll("[data-restore]").forEach(b=> b.onclick = async ()=>{
+    const e = rows.find(x=>x.id===b.dataset.restore);
+    try{
+      const batch = writeBatch(db);
+      batch.update(doc(db,"events",e.id), { isDeleted:false, deletedAt:null, deletedBy:null, updatedAt:serverTimestamp(), updatedBy:S.me.uid });
+      logDoc(batch, e.id, "restore", e.title);
+      await withTimeout(batch.commit()); toast("복구했어요"); renderAdmin();
+    }catch(err){ console.error(err); toast(errMsg(err), true); }
+  });
+  body.querySelectorAll("[data-purge]").forEach(b=> b.onclick = async ()=>{
+    const e = rows.find(x=>x.id===b.dataset.purge);
+    if(!await confirmBox(`"${e.title}"\n영구 삭제하면 되돌릴 수 없어요.`, "영구 삭제", true)) return;
+    try{
+      const batch = writeBatch(db);
+      batch.delete(doc(db,"events",e.id));
+      logDoc(batch, e.id, "purge", e.title);
+      await withTimeout(batch.commit()); toast("영구 삭제했어요"); renderAdmin();
+    }catch(err){ console.error(err); toast(errMsg(err), true); }
+  });
+}
+async function renderAdminLogs(body){
+  const snap = await withTimeout(getDocs(query(collection(db, "eventLogs"), orderBy("at","desc"), limit(200))));
+  const rows = snap.docs.map(d=>d.data());
+  body.innerHTML = rows.length ? `<p class="small muted" style="margin-bottom:10px">최근 200건</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>일시</th><th>직원</th><th>작업</th><th>일정 제목</th></tr></thead><tbody>
+  ${rows.map(l=>`<tr><td class="small">${esc(fmtTs(l.at))}</td><td>${esc(userOf(l.by).displayName)}</td><td>${esc(ACTION_LABEL[l.action]||l.action)}</td><td>${esc(l.title)}</td></tr>`).join("")}
+  </tbody></table></div>` : `<div class="empty">변경 기록이 없어요</div>`;
+}
+function renderAdminSettings(body){
+  body.innerHTML = `
+    <div class="field"><label for="sOrg">조직 이름 (헤더와 로그인 화면에 표시)</label><input class="input" id="sOrg" maxlength="50" value="${esc(S.settings.organizationName)}"></div>
+    <div class="field"><label for="sRet">삭제 일정 보존 정책 안내</label><textarea class="input" id="sRet" maxlength="500">${esc(S.settings.retentionPolicy)}</textarea></div>
+    <button class="btn btn-primary" id="sSave">설정 저장</button>
+    <hr style="border:none;border-top:1px solid var(--line);margin:20px 0">
+    <h3 style="font-size:14px;margin-bottom:6px">전체 일정 백업</h3>
+    <p class="small muted" style="margin-bottom:10px">삭제된 일정까지 모두 CSV 파일(엑셀에서 열림)로 내려받습니다.</p>
+    <button class="btn" id="csvBtn"><i data-lucide="download" class="ic"></i>CSV 백업 다운로드</button>`;
+  $("sSave").onclick = async ()=>{
+    try{
+      await withTimeout(setDoc(doc(db,"settings","app"), {
+        organizationName:$("sOrg").value.trim().slice(0,50), timezone:"Asia/Seoul",
+        eventCategories:CATEGORIES.map(c=>c.key), retentionPolicy:$("sRet").value.trim().slice(0,500), updatedAt:serverTimestamp()
+      }));
+      toast("설정을 저장했어요");
+    }catch(err){ console.error(err); toast(errMsg(err), true); }
+  };
+  $("csvBtn").onclick = exportCsv;
+}
+async function exportCsv(){
+  const btn = $("csvBtn"); btn.disabled = true;
+  try{
+    const snap = await withTimeout(getDocs(collection(db, "events")), 30000);
+    const cell = v=>{
+      let s = String(v ?? "");
+      if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;          // 엑셀 수식 실행 방지
+      return `"${s.replace(/"/g,'""')}"`;
+    };
+    const head = ["ID","제목","유형","작성자","작성자 이메일","종일","시작 날짜","시작 시간","종료 날짜","종료 시간","장소","메모","등록 일시","수정 일시","수정자","삭제 여부","삭제 일시","삭제자"];
+    const lines = [head.map(cell).join(",")];
+    snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=> a.startDate.localeCompare(b.startDate)).forEach(e=>{
+      const u = userOf(e.ownerId);
+      const st = e.allDay ? "" : kstParts(tsMs(e.startAt)).hm, et = e.allDay ? "" : kstParts(tsMs(e.endAt)).hm;
+      lines.push([e.id, e.title, (CAT[e.category]||CAT.etc).label, u.displayName, u.email||"", e.allDay?"Y":"N",
+        e.startDate, st, e.endDate, et, e.location, e.memo, fmtTs(e.createdAt), fmtTs(e.updatedAt), userOf(e.updatedBy).displayName,
+        e.isDeleted?"Y":"N", e.isDeleted?fmtTs(e.deletedAt):"", e.isDeleted?userOf(e.deletedBy).displayName:""].map(cell).join(","));
+    });
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `team-calendar-backup-${todayYmd()}.csv`; a.click();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 1000);
+    toast(`${snap.size}건을 백업했어요`);
+  }catch(err){ console.error(err); toast(errMsg(err), true); }
+  finally{ btn.disabled = false; }
+}
+
+window.addEventListener("offline", ()=> showBanner("인터넷 연결이 끊겼어요. 연결되면 자동으로 다시 동기화됩니다."));
+window.addEventListener("online", ()=> showBanner(""));
+icons();
+</script>
+</body>
+</html>
