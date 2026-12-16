@@ -111,6 +111,8 @@
   .fc .fc-day-sat .fc-col-header-cell-cushion,.fc .fc-day-sat .fc-daygrid-day-number{color:var(--blue)}
   .fc .fc-event{border-radius:6px;padding:1px 3px;font-weight:600;cursor:pointer}
   .fc .fc-daygrid-day.sel-day{background:var(--sel)}
+  .fc .fc-day-today.flash{animation:flash 1.2s ease-out}
+  @keyframes flash{0%,40%{background:#FDE68A}100%{background:var(--fc-today-bg-color)}}
   .fc .fc-daygrid-more-link{font-weight:700;color:var(--blue)}
   .fc-event-cat{font-weight:700;opacity:.9;margin-right:3px}
 
@@ -168,6 +170,30 @@
   .pill-ok{background:#DCFCE7;color:#166534} .pill-wait{background:#FEF3C7;color:#92400E} .pill-off{background:#F1F5F9;color:#64748B}
   .tbl-wrap{overflow-x:auto}
 
+  /* 알림 */
+  .bell-wrap{position:relative}
+  .bell-count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#EF4444;color:#fff;
+              font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy)}
+  .bell-panel{position:fixed;top:64px;right:16px;width:360px;max-width:calc(100vw - 20px);max-height:70vh;overflow:auto;background:#fff;color:var(--text);
+              border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,.2);z-index:45}
+  .bell-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .bell-head b{font-size:15px;color:#0F172A}
+  .bell-opts{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;background:#F8FAFC}
+  .bell-opts .small{line-height:1.4}
+  .notif{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #F1F5F9;cursor:pointer;width:100%;text-align:left;background:#fff;border-left:none;border-right:none;border-top:none}
+  .notif:hover{background:#F8FAFC}
+  .notif.unread{background:#EFF6FF}
+  .notif .t{font-weight:600;color:#0F172A;font-size:13px}
+  .notif .s{font-size:12px;color:var(--muted)}
+  .new-tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#EF4444;border-radius:5px;padding:0 5px;margin-right:5px;vertical-align:1px}
+  .fc .fc-event.is-new{box-shadow:0 0 0 2px #FACC15}
+  .notif-stack{position:fixed;top:72px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:70;width:340px;max-width:calc(100vw - 20px)}
+  .notif-card{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;
+              padding:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);cursor:pointer;animation:slidein .2s ease-out;text-align:left;width:100%}
+  .notif-card .t{font-weight:700;color:#0F172A;font-size:13px}
+  .notif-card .s{font-size:12px;color:var(--muted)}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
   /* 토스트 */
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;
          z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
@@ -194,6 +220,8 @@
     .toolbar .title{font-size:16px;order:-1;flex-basis:100%;margin:0 0 4px}
     .fc{font-size:11px}
     .fc .fc-event{padding:0 2px;font-size:10px}
+    .notif-stack{top:62px;right:10px;left:10px;width:auto}
+    .bell-panel{top:60px;right:8px;left:8px;width:auto}
     .fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
          background:var(--blue);color:#fff;border:none;box-shadow:0 8px 20px rgba(37,99,235,.4);align-items:center;justify-content:center;z-index:40}
     .fab .ic{width:26px;height:26px}
@@ -268,10 +296,28 @@
     <div class="today" id="todayLabel"></div>
     <div class="spacer"></div>
     <button class="btn btn-primary hide-m" id="addBtnTop"><i data-lucide="plus" class="ic"></i>일정 추가</button>
+    <div class="bell-wrap">
+      <button class="btn icon-btn" id="bellBtn" aria-label="알림"><i data-lucide="bell" class="ic"></i></button>
+      <span class="bell-count" id="bellCount" hidden>0</span>
+    </div>
     <div class="user-chip"><span class="dot" id="meDot"></span><span class="hide-m" id="meName"></span><span class="role-badge" id="meRole" hidden>관리자</span></div>
     <button class="btn" id="adminBtn" hidden><i data-lucide="settings" class="ic"></i><span class="hide-m">관리자</span></button>
     <button class="btn" id="logoutBtn" aria-label="로그아웃"><i data-lucide="log-out" class="ic"></i><span class="hide-m">로그아웃</span></button>
   </header>
+
+  <div class="bell-panel" id="bellPanel" hidden>
+    <div class="bell-head"><b>알림</b><button class="link" id="readAllBtn">모두 읽음</button></div>
+    <div class="bell-opts">
+      <label class="check"><input type="checkbox" id="notifOn"> 다른 직원이 일정을 등록·수정하면 알림 받기</label>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="desktopNotifBtn" style="min-height:34px"><i data-lucide="monitor" class="ic ic-sm"></i>PC 바탕화면 알림 켜기</button>
+        <span class="small muted" id="desktopNotifState"></span>
+      </div>
+      <span class="small muted">사이트가 열려 있는 동안 알림이 옵니다. (사이트를 닫으면 오지 않아요)</span>
+    </div>
+    <div id="notifList"></div>
+  </div>
+  <div class="notif-stack" id="notifStack"></div>
 
   <div class="banner-wrap" id="bannerWrap" hidden><div class="banner" id="banner"><i data-lucide="triangle-alert" class="ic"></i><span id="bannerText"></span></div></div>
 
@@ -519,7 +565,8 @@ const db = getFirestore(fbApp);   // 기본값: 메모리 캐시 (업무 데이�
    ===================================================================== */
 const S = {
   user: null, me: null, users: {}, settings: { ...DEFAULT_SETTINGS },
-  rangeEvents: [], todayEvents: [],
+  rangeEvents: [], todayEvents: [], upcoming: [],
+  notifs: [], newIds: new Set(),
   range: null, selectedDate: todayYmd(),
   hiddenUsers: new Set(), hiddenCats: new Set(),
   unsub: {}, calendar: null, started: false, saving: false, editId: null, formCat: "meeting"
@@ -530,7 +577,8 @@ function unsubAll(){
 }
 function clearData(){
   unsubAll();
-  S.me = null; S.users = {}; S.rangeEvents = []; S.todayEvents = []; S.range = null;
+  S.me = null; S.users = {}; S.rangeEvents = []; S.todayEvents = []; S.upcoming = []; S.range = null;
+  S.notifs = []; S.newIds.clear(); $("notifStack").innerHTML = ""; $("bellPanel").hidden = true; document.title = "TEAM CALENDAR";
   if(S.calendar){ try{ S.calendar.destroy(); }catch(e){} S.calendar = null; }
   S.started = false;
   ["todayList","selList","userFilter","catFilter"].forEach(id=> $(id).innerHTML = "");
@@ -610,7 +658,8 @@ onAuthStateChanged(auth, async user=>{
       if(!me || me.active !== true){
         const wasStarted = S.started;
         Object.keys(S.unsub).filter(k=>k!=="me").forEach(k=>{ try{ S.unsub[k](); }catch(e){} delete S.unsub[k]; });
-        S.started = false; S.rangeEvents = []; S.todayEvents = []; S.users = {};
+        S.started = false; S.rangeEvents = []; S.todayEvents = []; S.upcoming = []; S.users = {};
+        S.notifs = []; S.newIds.clear(); $("notifStack").innerHTML = ""; $("notifList").innerHTML = ""; $("bellPanel").hidden = true; document.title = "TEAM CALENDAR";
         if(S.calendar){ try{ S.calendar.destroy(); }catch(e){} S.calendar = null; }
         S.range = null;
         ["todayList","selList","userFilter","tripPeople","vacPeople","adminBody"].forEach(id=> $(id).innerHTML = "");
@@ -657,10 +706,10 @@ function startApp(){
     $("loginOrg").textContent = S.settings.organizationName || "사내 공유 일정표";
   }, ()=>{});
 
-  // 오늘 일정
-  const t = todayYmd();
-  S.unsub.today = listenRange(t, t, list=>{ S.todayEvents = list; renderToday(); });
+  // 오늘 이후 일정 (오늘 요약 + 새 일정 알림에 함께 사용)
+  S.unsub.upcoming = listenUpcoming();
   scheduleMidnight();
+  initNotifUI();
 }
 function onListenError(err){
   console.error(err);
@@ -688,13 +737,164 @@ function scheduleMidnight(){
   const now = Date.now(); const next = kstMs(addDays(todayYmd(),1), "00:00") + 2000;
   clearTimeout(S._mid); S._mid = setTimeout(()=>{
     if(!S.started) return;
-    if(S.unsub.today) S.unsub.today();
-    const t = todayYmd();
-    S.unsub.today = listenRange(t, t, list=>{ S.todayEvents = list; renderToday(); });
+    if(S.unsub.upcoming) S.unsub.upcoming();
+    S.unsub.upcoming = listenUpcoming();
     renderHeader(); if(S.calendar) S.calendar.render();
     scheduleMidnight();
   }, Math.max(1000, next - now));
 }
+
+/* =====================================================================
+   7-1) 새 일정 알림 (사이트가 열려 있는 동안)
+   - 오늘 이후(종료일 >= 오늘) 일정을 실시간으로 지켜보다가, 다른 직원이 등록·수정하면 알려 줍니다.
+   - 본인이 저장한 것은 알리지 않습니다.
+   - 기존 색인(isDeleted + endDate)만 사용하므로 Firebase 설정을 바꿀 필요가 없습니다.
+   ===================================================================== */
+const LS = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const notifPrefKey = ()=> `tc_notify_${S.user.uid}`;
+const lastVisitKey = ()=> `tc_lastVisit_${S.user.uid}`;
+const notifEnabled = ()=> LS.get(notifPrefKey()) !== "0";
+
+function listenUpcoming(){
+  const t = todayYmd();
+  const q = query(collection(db, "events"), where("isDeleted","==",false), where("endDate",">=",t), orderBy("endDate"));
+  let first = true;
+  return onSnapshot(q, snap=>{
+    showBanner("");
+    const all = [];
+    snap.forEach(d=> all.push({ id:d.id, ...d.data({ serverTimestamps:"estimate" }) }));
+    S.upcoming = all;
+    S.todayEvents = all.filter(e=> e.startDate <= t);
+    if(first){ first = false; markSinceLastVisit(all); }
+    else handleChanges(snap.docChanges());
+    renderToday();
+  }, onListenError);
+}
+function sameMs(a, b){ return tsMs(a) != null && tsMs(a) === tsMs(b); }
+function handleChanges(changes){
+  let changed = false;
+  changes.forEach(c=>{
+    if(c.type === "removed") return;
+    if(c.doc.metadata.hasPendingWrites) return;              // 내 화면에서 방금 저장 중인 것
+    const e = { id:c.doc.id, ...c.doc.data({ serverTimestamps:"estimate" }) };
+    if(!S.me || e.updatedBy === S.me.uid) return;            // 본인이 한 작업은 알리지 않음
+    const action = (c.type === "added" && sameMs(e.createdAt, e.updatedAt)) ? "등록" : "수정";
+    pushNotif(e, action, true);
+    changed = true;
+  });
+  if(changed){ renderEvents(); renderSelected(); }
+}
+function markSinceLastVisit(all){
+  const last = Number(LS.get(lastVisitKey()) || 0);
+  LS.set(lastVisitKey(), String(Date.now()));
+  if(!last) return;
+  const items = all.filter(e=> e.updatedBy !== S.me.uid && (tsMs(e.updatedAt) || 0) > last)
+                   .sort((a,b)=> tsMs(a.updatedAt) - tsMs(b.updatedAt));
+  items.forEach(e=> pushNotif(e, sameMs(e.createdAt, e.updatedAt) ? "등록" : "수정", false));
+  if(items.length){
+    toast(`지난 접속 이후 새로 등록·수정된 일정이 ${items.length}건 있어요 🔔`);
+    renderEvents(); renderSelected();
+  }
+}
+// 직원 이름은 표시할 때 찾습니다 (직원 목록이 늦게 불러와져도 이름이 정확히 나오도록)
+function nTitle(n){ return `${userOf(n.by).displayName}님이 일정을 ${n.action}했어요`; }
+function nBody(n){ return `${n.evTitle} · ${fmtYmd(n.startDate)}${n.allDay ? " 종일" : " " + n.hm}`; }
+function pushNotif(e, action, live){
+  S.newIds.add(e.id);
+  const n = { key: e.id + ":" + (tsMs(e.updatedAt) || Date.now()), eventId: e.id, action, by: e.updatedBy,
+              evTitle: e.title, startDate: e.startDate, allDay: !!e.allDay, hm: e.allDay ? "" : kstParts(tsMs(e.startAt)).hm,
+              at: Date.now(), read: false };
+  if(S.notifs.some(x=> x.key === n.key)) return;
+  S.notifs.unshift(n); S.notifs = S.notifs.slice(0, 50);
+  updateBell();
+  if(!live || !notifEnabled()) return;
+  showNotifCard(n);
+  if(document.hidden && "Notification" in window && Notification.permission === "granted"){
+    try{
+      const bn = new Notification(`TEAM CALENDAR · ${nTitle(n)}`, { body: nBody(n), tag: n.key });
+      bn.onclick = ()=>{ window.focus(); openNotif(n); bn.close(); };
+    }catch(err){}
+  }
+}
+function showNotifCard(n){
+  const card = document.createElement("button");
+  card.className = "notif-card";
+  card.innerHTML = `<i data-lucide="bell-ring" class="ic" style="color:var(--blue)"></i><span><span class="t">${esc(nTitle(n))}</span><br><span class="s">${esc(nBody(n))}</span></span>`;
+  card.onclick = ()=>{ card.remove(); openNotif(n); };
+  const stack = $("notifStack");
+  stack.prepend(card);
+  while(stack.children.length > 3) stack.lastChild.remove();
+  icons();
+  setTimeout(()=> card.remove(), 7000);
+}
+function openNotif(n){
+  $("bellPanel").hidden = true;
+  if(findEvent(n.eventId)) openDetail(n.eventId);
+  else toast("지난 일정이거나 삭제된 일정이에요", true);
+}
+function markRead(eventId){
+  let changed = S.newIds.delete(eventId);
+  S.notifs.forEach(n=>{ if(n.eventId === eventId && !n.read){ n.read = true; changed = true; } });
+  if(changed){ updateBell(); renderEvents(); renderToday(); renderSelected(); }
+}
+function updateBell(){
+  const unread = S.notifs.filter(n=>!n.read).length;
+  const c = $("bellCount"); c.hidden = unread === 0; c.textContent = unread > 99 ? "99+" : unread;
+  document.title = unread ? `(${unread}) TEAM CALENDAR` : "TEAM CALENDAR";
+  if(!$("bellPanel").hidden) renderBellList();
+}
+function ago(ms){
+  const m = Math.floor((Date.now() - ms) / 60000);
+  if(m < 1) return "방금"; if(m < 60) return `${m}분 전`;
+  const h = Math.floor(m / 60); if(h < 24) return `${h}시간 전`;
+  return `${Math.floor(h/24)}일 전`;
+}
+function renderBellList(){
+  $("notifList").innerHTML = S.notifs.length
+    ? S.notifs.map((n,i)=>`<button class="notif ${n.read?"":"unread"}" data-i="${i}">
+        <span class="dot" style="background:${esc(userOf(n.by).color)};margin-top:5px"></span>
+        <span><span class="t">${esc(nTitle(n))}</span><br><span class="s">${esc(nBody(n))}</span><br><span class="s">${ago(n.at)}</span></span></button>`).join("")
+    : `<div class="empty">새 알림이 없어요</div>`;
+  $("notifList").querySelectorAll("[data-i]").forEach(b=> b.onclick = ()=> openNotif(S.notifs[+b.dataset.i]));
+}
+function renderDesktopState(){
+  const st = $("desktopNotifState"), btn = $("desktopNotifBtn");
+  if(isMobile()){ btn.hidden = true; st.textContent = "휴대폰은 사이트를 열어 둔 동안 화면 알림으로 받아요."; return; }
+  if(!("Notification" in window)){ btn.hidden = true; st.textContent = "이 브라우저는 바탕화면 알림을 지원하지 않아요 (화면 알림은 받을 수 있어요)"; return; }
+  if(Notification.permission === "granted"){ btn.hidden = true; st.textContent = "✅ PC 바탕화면 알림 켜짐 (다른 탭·창에 있을 때 표시)"; }
+  else if(Notification.permission === "denied"){ btn.hidden = true; st.textContent = "브라우저에서 알림이 차단되어 있어요. 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꿔 주세요."; }
+  else { btn.hidden = false; st.textContent = ""; }
+}
+function initNotifUI(){
+  $("notifOn").checked = notifEnabled();
+  renderDesktopState();
+  updateBell();
+}
+$("bellBtn").onclick = e=>{
+  e.stopPropagation();
+  const p = $("bellPanel"); p.hidden = !p.hidden;
+  if(!p.hidden){ renderBellList(); renderDesktopState(); icons(); }
+};
+document.addEventListener("click", e=>{
+  const p = $("bellPanel");
+  if(!p.hidden && !p.contains(e.target) && !e.target.closest("#bellBtn")) p.hidden = true;
+});
+$("readAllBtn").onclick = ()=>{
+  S.notifs.forEach(n=> n.read = true); S.newIds.clear();
+  updateBell(); renderEvents(); renderToday(); renderSelected();
+};
+$("notifOn").onchange = ()=> LS.set(notifPrefKey(), $("notifOn").checked ? "1" : "0");
+$("desktopNotifBtn").onclick = async ()=>{
+  try{ await Notification.requestPermission(); }catch(e){}
+  renderDesktopState();
+  if(Notification.permission === "granted") toast("PC 바탕화면 알림을 켰어요");
+};
+document.addEventListener("visibilitychange", ()=>{
+  if(S.started && S.user) LS.set(lastVisitKey(), String(Date.now()));
+});
 
 /* =====================================================================
    8) 헤더·필터
@@ -743,8 +943,8 @@ $("closeFilter").onclick = closeDrawer; $("drawerBg").onclick = closeDrawer;
    ===================================================================== */
 function toFcEvent(e){
   const u = userOf(e.ownerId), c = CAT[e.category] || CAT.etc;
-  const base = { id:e.id, title:`${c.label}·${e.title}`, backgroundColor:u.color, borderColor:u.color, textColor:"#fff",
-                 extendedProps:{ raw:e } };
+  const base = { id:e.id, title:`${S.newIds.has(e.id) ? "🔔 " : ""}${c.label}·${e.title}`, backgroundColor:u.color, borderColor:u.color, textColor:"#fff",
+                 classNames: S.newIds.has(e.id) ? ["is-new"] : [], extendedProps:{ raw:e } };
   if(e.allDay) return { ...base, allDay:true, start:e.startDate, end:addDays(e.endDate, 1) };
   const s = kstParts(tsMs(e.startAt)), en = kstParts(tsMs(e.endAt));
   return { ...base, allDay:false, start:`${s.ymd}T${s.hm}:00`, end:`${en.ymd}T${en.hm}:00` };
@@ -759,7 +959,7 @@ function initCalendar(){
     headerToolbar: false,
     height: "auto",
     fixedWeekCount: false,
-    dayMaxEvents: mobile ? 2 : 3,
+    dayMaxEvents: mobile ? 2 : 5,
     eventDisplay: "block",
     nowIndicator: true,
     slotMinTime: "07:00:00",
@@ -822,12 +1022,25 @@ function selectDate(ymd){
 }
 $("prevBtn").onclick = ()=> S.calendar.prev();
 $("nextBtn").onclick = ()=> S.calendar.next();
-$("todayBtn").onclick = ()=>{ S.calendar.today(); selectDate(todayYmd()); };
+$("todayBtn").onclick = ()=>{
+  S.calendar.today();
+  selectDate(todayYmd());
+  // 이미 이번 달을 보고 있어도 "오늘"로 왔다는 것이 보이도록 오늘 칸을 잠깐 반짝이고,
+  // 주간·일간 보기에서는 지금 시각 근처로 스크롤합니다.
+  if(S.calendar.view.type !== "dayGridMonth"){
+    const hm = kstParts(Date.now() - 3600000).hm;
+    S.calendar.scrollToTime(hm < "07:00" ? "07:00" : hm + ":00");
+  }
+  requestAnimationFrame(()=> document.querySelectorAll(".fc-day-today").forEach(el=>{
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }));
+  toast(`오늘 · ${fmtFullYmd(todayYmd())}`);
+};
 document.querySelectorAll("#viewSeg button").forEach(b=> b.onclick = ()=> S.calendar.changeView(b.dataset.v, S.selectedDate));
 let lastMobile = isMobile();
 window.addEventListener("resize", ()=>{
   const m = isMobile();
-  if(m !== lastMobile && S.calendar){ lastMobile = m; S.calendar.setOption("dayMaxEvents", m ? 2 : 3); S.calendar.setOption("displayEventTime", !m); }
+  if(m !== lastMobile && S.calendar){ lastMobile = m; S.calendar.setOption("dayMaxEvents", m ? 2 : 5); S.calendar.setOption("displayEventTime", !m); }
   if(!m) closeDrawer();
 });
 
@@ -848,7 +1061,7 @@ function evItem(e, dayYmd){
   return `<button class="ev-item" data-ev="${esc(e.id)}">
     <span class="ev-bar" style="background:${esc(u.color)}"></span>
     <span class="ev-body">
-      <span class="ev-title">${esc(e.title)}</span>
+      <span class="ev-title">${S.newIds.has(e.id) ? `<span class="new-tag">NEW</span>` : ""}${esc(e.title)}</span>
       <span class="ev-meta"><span class="cat-tag"><i data-lucide="${c.icon}" class="ic" style="width:12px;height:12px"></i>${c.label}</span>
         <span>${esc(timeText(e, dayYmd))}</span><span>${esc(u.displayName)}</span>
         ${e.location ? `<span>· ${esc(e.location)}</span>` : ""}</span>
@@ -887,10 +1100,11 @@ function renderSelected(){
 /* =====================================================================
    11) 일정 상세
    ===================================================================== */
-function findEvent(id){ return S.rangeEvents.find(e=>e.id===id) || S.todayEvents.find(e=>e.id===id); }
+function findEvent(id){ return S.rangeEvents.find(e=>e.id===id) || S.upcoming.find(e=>e.id===id) || S.todayEvents.find(e=>e.id===id); }
 const canEdit = e => S.me && (S.me.role === "admin" || e.ownerId === S.me.uid);
 function openDetail(id){
   const e = findEvent(id); if(!e){ toast("일정을 찾을 수 없어요", true); return; }
+  markRead(id);
   const u = userOf(e.ownerId), c = CAT[e.category] || CAT.etc;
   $("dTitle").innerHTML = `<span class="dot" style="background:${esc(u.color)};width:12px;height:12px"></span>${esc(e.title)}`;
   const row = (icon, k, v) => `<div class="detail-row"><div class="k"><i data-lucide="${icon}" class="ic ic-sm"></i>${k}</div><div class="v">${v}</div></div>`;
